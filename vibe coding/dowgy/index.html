@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dowgy — Pet Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cork: #c8903a;
+      --cork-dark: #a6712a;
+      --cork-light: #dba84e;
+      --warm-white: #fdf6e3;
+      --amber: #e8920a;
+      --brown: #5c3d1e;
+      --cream: #f5e6c8;
+      --pin-red: #c0392b;
+      --pin-blue: #2980b9;
+      --pin-yellow: #f1c40f;
+      --shadow: rgba(60, 30, 0, 0.35);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #2c1a0a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, #1a0f05 0%, transparent 100%);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: var(--cream);
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 var(--brown);
+    }
+
+    .nav-logo span { color: var(--amber); }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Caveat', cursive;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cream);
+      text-decoration: none;
+      background: rgba(255,255,255,0.08);
+      padding: 6px 18px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--amber);
+      color: var(--brown);
+      border-color: var(--amber);
+    }
+
+    /* ── CORK BOARD WRAPPER ── */
+    .board-frame {
+      margin: 0 auto;
+      max-width: 1280px;
+      padding: 60px 20px 30px;
+    }
+
+    .cork-board {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(255,200,80,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 70%, rgba(255,160,20,0.12) 0%, transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          rgba(0,0,0,0.03) 3px,
+          rgba(0,0,0,0.03) 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 3px,
+          rgba(0,0,0,0.03) 3px,
+          rgba(0,0,0,0.03) 4px
+        ),
+        linear-gradient(135deg, #d4953e 0%, #c07c28 30%, #bf8030 60%, #c89040 100%);
+      border-radius: 12px;
+      border: 20px solid #6b3f18;
+      box-shadow:
+        inset 0 0 40px rgba(0,0,0,0.3),
+        0 20px 60px rgba(0,0,0,0.7),
+        0 0 0 4px #8b5520;
+      min-height: 600px;
+      padding: 60px 40px 80px;
+    }
+
+    /* Light ray effect */
+    .cork-board::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      background:
+        linear-gradient(115deg, rgba(255,220,100,0.25) 0%, transparent 45%),
+        linear-gradient(245deg, rgba(255,180,50,0.12) 0%, transparent 40%);
+      pointer-events: none;
+      border-radius: 0;
+    }
+
+    /* ── HERO SECTION ── */
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 85vh;
+      padding-top: 40px;
+    }
+
+    .hero-board {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Big logo card */
+    .logo-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-1deg);
+      background: var(--warm-white);
+      padding: 30px 50px;
+      text-align: center;
+      box-shadow: 4px 6px 20px var(--shadow);
+      z-index: 10;
+    }
+
+    .logo-card h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(4rem, 10vw, 7rem);
+      color: var(--brown);
+      line-height: 1;
+      letter-spacing: 4px;
+    }
+
+    .logo-card h1 .flipped {
+      display: block;
+      transform: scaleX(-1) scaleY(-1);
+      color: var(--cork-dark);
+      opacity: 0.4;
+      font-size: 0.65em;
+    }
+
+    .logo-card p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+      color: var(--cork-dark);
+      margin-top: 6px;
+    }
+
+    /* ── PINNED ITEMS (sticky notes, photos, cards) ── */
+    .pin {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 -2px 4px rgba(0,0,0,0.2);
+    }
+    .pin::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 10px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 0 0 2px 2px;
+    }
+    .pin-red { background: radial-gradient(circle at 35% 35%, #e74c3c, #922b21); }
+    .pin-blue { background: radial-gradient(circle at 35% 35%, #3498db, #1a5276); }
+    .pin-yellow { background: radial-gradient(circle at 35% 35%, #f9e94e, #c9a800); }
+    .pin-green { background: radial-gradient(circle at 35% 35%, #2ecc71, #1a7a42); }
+    .pin-orange { background: radial-gradient(circle at 35% 35%, #f39c12, #935f0a); }
+
+    .sticky {
+      position: absolute;
+      padding: 16px 18px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      box-shadow: 3px 5px 14px var(--shadow);
+      z-index: 5;
+    }
+
+    .sticky-yellow { background: #fef08a; color: #4a3800; }
+    .sticky-pink   { background: #fda4af; color: #5a0020; }
+    .sticky-blue   { background: #93c5fd; color: #1e3a5f; }
+    .sticky-green  { background: #86efac; color: #14532d; }
+    .sticky-orange { background: #fed7aa; color: #7c2d12; }
+
+    .photo-card {
+      position: absolute;
+      background: white;
+      padding: 10px 10px 32px;
+      box-shadow: 3px 5px 14px var(--shadow);
+      z-index: 5;
+    }
+
+    .photo-card .photo-inner {
+      width: 100%;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      border-radius: 2px;
+    }
+
+    .photo-card .caption {
+      font-family: 'Caveat', cursive;
+      font-size: 0.9rem;
+      color: #555;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .label-card {
+      position: absolute;
+      font-family: 'Fredoka One', cursive;
+      letter-spacing: 2px;
+      padding: 8px 20px;
+      box-shadow: 3px 5px 14px var(--shadow);
+      z-index: 5;
+      text-transform: uppercase;
+    }
+
+    .torn-paper {
+      position: absolute;
+      background: var(--warm-white);
+      padding: 20px 24px;
+      font-family: 'Caveat', cursive;
+      box-shadow: 3px 5px 14px var(--shadow);
+      z-index: 5;
+    }
+
+    .torn-paper::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0; right: 0;
+      height: 8px;
+      background: inherit;
+      clip-path: polygon(0% 0%, 5% 100%, 10% 0%, 15% 100%, 20% 0%, 25% 100%, 30% 0%, 35% 100%, 40% 0%, 45% 100%, 50% 0%, 55% 100%, 60% 0%, 65% 100%, 70% 0%, 75% 100%, 80% 0%, 85% 100%, 90% 0%, 95% 100%, 100% 0%);
+    }
+
+    .string {
+      position: absolute;
+      border-top: 1.5px dashed rgba(180,120,40,0.6);
+      z-index: 1;
+      transform-origin: left center;
+    }
+
+    /* ── HERO ITEMS ── */
+    .hero-board { position: relative; min-height: 85vh; }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 80px 0 40px;
+    }
+
+    .section-title-pin {
+      text-align: center;
+      margin-bottom: 50px;
+      position: relative;
+    }
+
+    .section-title-pin h2 {
+      display: inline-block;
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.5rem;
+      color: var(--brown);
+      background: var(--cream);
+      padding: 12px 40px;
+      box-shadow: 4px 6px 20px var(--shadow);
+      position: relative;
+      letter-spacing: 2px;
+    }
+
+    .section-title-pin h2 .pin {
+      top: -12px;
+    }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 30px;
+      padding: 0 20px;
+    }
+
+    .item-card {
+      background: var(--warm-white);
+      padding: 28px 24px;
+      box-shadow: 4px 6px 20px var(--shadow);
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+
+    .item-card:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.02);
+      box-shadow: 6px 12px 30px var(--shadow);
+      z-index: 10;
+    }
+
+    .item-card:nth-child(odd)  { transform: rotate(-1.5deg); }
+    .item-card:nth-child(even) { transform: rotate(1deg); }
+    .item-card:nth-child(3n)   { transform: rotate(-0.5deg); }
+
+    .item-card:nth-child(odd):hover  { transform: rotate(-1.5deg) translateY(-6px) scale(1.02); }
+    .item-card:nth-child(even):hover { transform: rotate(1deg) translateY(-6px) scale(1.02); }
+
+    .item-card .emoji {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .item-card h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      color: var(--brown);
+      margin-bottom: 8px;
+    }
+
+    .item-card p {
+      font-size: 0.95rem;
+      color: #5a4030;
+      line-height: 1.6;
+    }
+
+    .item-card .price {
+      margin-top: 14px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cork-dark);
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 14px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: var(--brown);
+      color: var(--cream);
+      padding: 8px 22px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: var(--amber); color: var(--brown); }
+
+    /* ── ABOUT SECTION ── */
+    .about-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .about-text {
+      background: var(--warm-white);
+      padding: 32px 36px;
+      box-shadow: 4px 6px 20px var(--shadow);
+      transform: rotate(-0.8deg);
+      position: relative;
+    }
+
+    .about-text h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: var(--brown);
+      margin-bottom: 14px;
+    }
+
+    .about-text p {
+      font-size: 1rem;
+      color: #5a4030;
+      line-height: 1.7;
+      margin-bottom: 12px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .about-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .about-photo {
+      background: white;
+      padding: 10px 10px 36px;
+      box-shadow: 4px 6px 16px var(--shadow);
+      transform: rotate(2deg);
+      position: relative;
+    }
+
+    .about-photo:nth-child(even) { transform: rotate(-2.5deg) translateY(10px); }
+
+    .about-photo .photo-face {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      border-radius: 2px;
+    }
+
+    .about-photo .caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1rem;
+      color: #666;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ── SERVICES ── */
+    .services-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      padding: 0 20px;
+    }
+
+    .service-sticky {
+      background: #fef08a;
+      padding: 22px 24px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      box-shadow: 3px 5px 14px var(--shadow);
+      width: 200px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+
+    .service-sticky:nth-child(1) { transform: rotate(-2deg); background: #fef08a; color: #4a3800; }
+    .service-sticky:nth-child(2) { transform: rotate(1.5deg); background: #fda4af; color: #5a0020; }
+    .service-sticky:nth-child(3) { transform: rotate(-1deg); background: #93c5fd; color: #1e3a5f; }
+    .service-sticky:nth-child(4) { transform: rotate(2.5deg); background: #86efac; color: #14532d; }
+    .service-sticky:nth-child(5) { transform: rotate(-1.5deg); background: #fed7aa; color: #7c2d12; }
+
+    .service-sticky:hover { transform: rotate(0deg) translateY(-8px) scale(1.05) !important; }
+
+    .service-sticky .svc-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .service-sticky strong { font-size: 1.2rem; display: block; margin-bottom: 4px; }
+
+    /* ── CONTACT SECTION ── */
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      padding: 0 20px;
+      align-items: start;
+    }
+
+    .contact-form {
+      background: var(--warm-white);
+      padding: 32px 36px;
+      box-shadow: 4px 6px 20px var(--shadow);
+      transform: rotate(0.5deg);
+      position: relative;
+    }
+
+    .contact-form h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.6rem;
+      color: var(--brown);
+      margin-bottom: 20px;
+    }
+
+    .form-field {
+      margin-bottom: 16px;
+    }
+
+    .form-field label {
+      display: block;
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      color: var(--brown);
+      margin-bottom: 4px;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid var(--cream);
+      border-radius: 0;
+      background: #fffdf5;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      color: var(--brown);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--amber);
+    }
+
+    .form-field textarea { height: 100px; resize: none; }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .info-sticky {
+      background: #fef08a;
+      padding: 18px 22px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      color: #4a3800;
+      box-shadow: 3px 5px 14px var(--shadow);
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .info-sticky:nth-child(2) { background: #fed7aa; color: #7c2d12; transform: rotate(1deg); }
+    .info-sticky:nth-child(3) { background: #86efac; color: #14532d; transform: rotate(-1deg); }
+
+    .info-sticky strong { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 30px 20px 20px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      color: rgba(255,220,150,0.6);
+      letter-spacing: 1px;
+    }
+
+    /* ── DECORATIVE SVG DOODLES ── */
+    .doodle {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* ── TAPE ── */
+    .tape {
+      position: absolute;
+      height: 22px;
+      width: 60px;
+      background: rgba(255,240,180,0.55);
+      border: 1px solid rgba(200,180,100,0.3);
+      z-index: 20;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -11px;
+    }
+
+    /* ── WIGGLE ANIMATION ── */
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-1deg); }
+      50% { transform: rotate(1deg); }
+    }
+
+    .hero-logo { animation: wiggle 6s ease-in-out infinite; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 80%;
+      margin: 0 auto;
+      border: none;
+      border-top: 2px dashed rgba(120,70,20,0.3);
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .about-layout, .contact-layout { grid-template-columns: 1fr; }
+      .cork-board { border-width: 12px; padding: 40px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Dow<span>gy</span> 🐾</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="board-frame">
+    <div class="cork-board">
+
+      <!-- HERO SECTION -->
+      <section class="hero" id="home">
+        <div class="hero-board" style="position:relative; min-height:80vh;">
+
+          <!-- Main logo card -->
+          <div class="logo-card hero-logo" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-55%) rotate(-1deg);">
+            <div class="pin pin-red"></div>
+            <h1>
+              DOWGY
+              <span class="flipped">DOWGY</span>
+            </h1>
+            <p>Your neighbourhood pet shop 🐾</p>
+          </div>
+
+          <!-- Top-left: label card -->
+          <div class="label-card" style="top:4%; left:3%; background:#c0392b; color:white; font-size:1rem; transform:rotate(-2deg);">
+            <div class="pin pin-yellow"></div>
+            EST. 2020
+          </div>
+
+          <!-- Top-left: sticky about -->
+          <div class="sticky sticky-yellow" style="top:14%; left:2%; width:160px; transform:rotate(2deg);">
+            <div class="pin pin-red"></div>
+            <strong>About us</strong><br>
+            A local shop with a whole lotta love 🐶
+          </div>
+
+          <!-- Bottom-left: doodle phone / contact -->
+          <div class="torn-paper" style="bottom:8%; left:2%; width:150px; transform:rotate(1.5deg);">
+            <div class="pin pin-blue"></div>
+            <span style="font-size:2.5rem;">☎️</span><br>
+            <span style="font-size:1rem; color:#5c3d1e; font-weight:600;">Contact Us</span><br>
+            <span style="font-size:0.95rem; color:#7a5030;">hello@dowgy.com</span>
+          </div>
+
+          <!-- Top-right: game night style label -->
+          <div class="label-card" style="top:5%; right:4%; background:#c0392b; color:white; font-size:1.1rem; transform:rotate(3deg); padding:10px 16px; text-align:center;">
+            <div class="pin pin-yellow"></div>
+            🎉 OPEN<br>7 DAYS
+          </div>
+
+          <!-- Top-right: photo card -->
+          <div class="photo-card" style="top:14%; right:3%; width:140px; transform:rotate(-3deg);">
+            <div class="pin pin-green"></div>
+            <div class="photo-inner" style="background:#d4edda;">🐕</div>
+            <div class="caption">Good boy</div>
+          </div>
+
+          <!-- Right side: notepad lines (games-style) -->
+          <div style="position:absolute; top:45%; right:2%; background:#f9f6ef; padding:14px 18px; box-shadow:3px 5px 14px var(--shadow); transform:rotate(1.5deg); font-family:'Caveat',cursive; font-size:1rem; color:#5c3d1e; z-index:5;">
+            <div class="pin pin-orange"></div>
+            <div style="border-bottom:1.5px solid #d0c0a0; padding-bottom:6px; margin-bottom:6px; font-weight:700; font-size:1.15rem;">SHOP 🛍</div>
+            <div style="border-bottom:1px solid #e0d0b0; padding:4px 0;">Food &amp; Treats</div>
+            <div style="border-bottom:1px solid #e0d0b0; padding:4px 0;">Toys &amp; Play</div>
+            <div style="border-bottom:1px solid #e0d0b0; padding:4px 0;">Beds &amp; Crates</div>
+            <div style="padding:4px 0;">Grooming</div>
+          </div>
+
+          <!-- Bottom-right: fish bowl style -->
+          <div class="sticky sticky-blue" style="bottom:8%; right:3%; width:150px; transform:rotate(-2deg); text-align:center; padding:20px 16px;">
+            <div class="pin pin-red"></div>
+            <span style="font-size:3rem;">🐠</span><br>
+            <strong>Fish & Aquatics</strong><br>
+            <span style="font-size:0.9rem;">Ask us anything!</span>
+          </div>
+
+          <!-- Find us sticky -->
+          <div style="position:absolute; bottom:20%; left:36%; background:white; padding:14px 20px; box-shadow:3px 5px 14px var(--shadow); transform:rotate(1deg); font-family:'Caveat',cursive; z-index:5; text-align:center;">
+            <div class="pin pin-red" style="left:50%; top:-9px;"></div>
+            <span style="font-size:1rem; color:#5c3d1e;">Find us on</span><br>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:8px; font-size:1.5rem;">
+              <span title="Instagram">📸</span>
+              <span title="TikTok">🎵</span>
+              <span title="Facebook">💬</span>
+            </div>
+          </div>
+
+          <!-- Need butter style note (need food!) -->
+          <div style="position:absolute; top:38%; left:22%; background:#f9f6ef; padding:10px 14px; font-family:'Caveat',cursive; font-size:1rem; color:#5c3d1e; box-shadow:2px 4px 10px var(--shadow); transform:rotate(-1.5deg); z-index:5; line-height:1.8;">
+            <div class="pin pin-blue"></div>
+            need<br><strong>dog food!</strong>
+          </div>
+
+          <!-- Photo card bottom center -->
+          <div class="photo-card" style="bottom:5%; left:30%; width:130px; transform:rotate(-2.5deg);">
+            <div class="pin pin-yellow"></div>
+            <div class="photo-inner" style="background:#fce4ec;">🐱</div>
+            <div class="caption">our regulars</div>
+          </div>
+
+          <!-- Smiley sticky -->
+          <div style="position:absolute; top:48%; left:14%; background:#fef08a; padding:14px; box-shadow:3px 5px 14px var(--shadow); transform:rotate(2deg); z-index:5; font-size:2rem; text-align:center; width:70px;">
+            <div class="pin pin-red" style="left:50%;"></div>
+            😊
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- ABOUT -->
+      <section id="about">
+        <div class="section-title-pin">
+          <h2>
+            <div class="pin pin-red"></div>
+            About Dowgy
+          </h2>
+        </div>
+        <div class="about-layout">
+          <div class="about-text">
+            <div class="tape"></div>
+            <h3>We love pets (a lot)</h3>
+            <p>Dowgy started as a dream between two dog walkers who kept bumping into the same problem — great pet supplies were hard to find locally, and online felt cold.</p>
+            <p>So we opened our little shop on the high street, filled it with the best food, toys, and accessories we could find, and made it a place where pets and their humans actually want to hang out.</p>
+            <p>Whether you've got a Great Dane or a goldfish, we've got something for you. Come say hi — we always have biscuits. For the dogs, obviously.</p>
+          </div>
+          <div class="about-photos">
+            <div class="about-photo">
+              <div class="photo-face" style="background:#fff3e0;">🐶</div>
+              <div class="caption">happy pups</div>
+            </div>
+            <div class="about-photo" style="transform:rotate(-2.5deg) translateY(10px);">
+              <div class="photo-face" style="background:#e8f5e9;">🐇</div>
+              <div class="caption">fluffy friends</div>
+            </div>
+            <div class="about-photo" style="transform:rotate(1.5deg);">
+              <div class="photo-face" style="background:#fce4ec;">🐈</div>
+              <div class="caption">fancy cats</div>
+            </div>
+            <div class="about-photo" style="transform:rotate(-1deg) translateY(5px);">
+              <div class="photo-face" style="background:#e3f2fd;">🐠</div>
+              <div class="caption">aquatic pals</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" style="margin:50px auto;" />
+
+      <!-- SHOP -->
+      <section id="shop">
+        <div class="section-title-pin">
+          <h2>
+            <div class="pin pin-blue"></div>
+            The Shop
+          </h2>
+        </div>
+        <div class="cards-grid">
+
+          <div class="item-card">
+            <div class="pin pin-red"></div>
+            <span class="emoji">🦴</span>
+            <h3>Premium Dog Treats</h3>
+            <p>Natural, grain-free chews and treats your dog will go absolutely wild for. Vet approved.</p>
+            <div class="price">from £3.99</div>
+            <a href="#contact" class="btn">Order Now</a>
+          </div>
+
+          <div class="item-card">
+            <div class="pin pin-yellow"></div>
+            <span class="emoji">😸</span>
+            <h3>Cat Wet Food</h3>
+            <p>Hand-selected premium wet food in flavours cats actually love. No fillers, just goodness.</p>
+            <div class="price">from £1.49</div>
+            <a href="#contact" class="btn">Order Now</a>
+          </div>
+
+          <div class="item-card">
+            <div class="pin pin-green"></div>
+            <span class="emoji">🎾</span>
+            <h3>Toy Bundle</h3>
+            <p>A curated bundle of 5 toys — ropes, squeakies, and a mystery toy. Perfect for any pup.</p>
+            <div class="price">£14.99</div>
+            <a href="#contact" class="btn">Order Now</a>
+          </div>
+
+          <div class="item-card">
+            <div class="pin pin-orange"></div>
+            <span class="emoji">🛏</span>
+            <h3>Cosy Pet Beds</h3>
+            <p>Plush, washable beds in small, medium, and large. Because sleep is serious business.</p>
+            <div class="price">from £24.99</div>
+            <a href="#contact" class="btn">Order Now</a>
+          </div>
+
+          <div class="item-card">
+            <div class="pin pin-red"></div>
+            <span class="emoji">🐠</span>
+            <h3>Aquarium Starter Kit</h3>
+            <p>Everything you need to set up your first tank — filter, gravel, decor, and fish food.</p>
+            <div class="price">£49.99</div>
+            <a href="#contact" class="btn">Order Now</a>
+          </div>
+
+          <div class="item-card">
+            <div class="pin pin-blue"></div>
+            <span class="emoji">✂️</span>
+            <h3>Grooming Kit</h3>
+            <p>Professional-grade brushes, nail clippers, and shampoo. Spa day, every day.</p>
+            <div class="price">£18.99</div>
+            <a href="#contact" class="btn">Order Now</a>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider" style="margin:50px auto;" />
+
+      <!-- SERVICES -->
+      <section id="services">
+        <div class="section-title-pin">
+          <h2>
+            <div class="pin pin-green"></div>
+            Services
+          </h2>
+        </div>
+        <div class="services-row">
+          <div class="service-sticky">
+            <div class="pin pin-red"></div>
+            <span class="svc-icon">✂️</span>
+            <strong>Grooming</strong>
+            Wash, cut, dry & style. Book Tuesdays–Saturdays.
+          </div>
+          <div class="service-sticky">
+            <div class="pin pin-blue"></div>
+            <span class="svc-icon">🏥</span>
+            <strong>Vet Referrals</strong>
+            Not sure who to see? We'll point you to the best local vets.
+          </div>
+          <div class="service-sticky">
+            <div class="pin pin-yellow"></div>
+            <span class="svc-icon">🐾</span>
+            <strong>Pet Boarding</strong>
+            Weekend away? We'll look after your furball.
+          </div>
+          <div class="service-sticky">
+            <div class="pin pin-green"></div>
+            <span class="svc-icon">🎓</span>
+            <strong>Training Tips</strong>
+            Free training resources and monthly workshops.
+          </div>
+          <div class="service-sticky">
+            <div class="pin pin-orange"></div>
+            <span class="svc-icon">🚚</span>
+            <strong>Local Delivery</strong>
+            Free delivery within 5 miles. Order before noon.
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" style="margin:50px auto;" />
+
+      <!-- CONTACT -->
+      <section id="contact">
+        <div class="section-title-pin">
+          <h2>
+            <div class="pin pin-orange"></div>
+            Get in Touch
+          </h2>
+        </div>
+        <div class="contact-layout">
+          <div class="contact-form">
+            <div class="tape"></div>
+            <h3>Drop us a note ✏️</h3>
+            <div class="form-field">
+              <label>Your name</label>
+              <input type="text" placeholder="e.g. Sarah & Biscuit" />
+            </div>
+            <div class="form-field">
+              <label>Email</label>
+              <input type="email" placeholder="you@email.com" />
+            </div>
+            <div class="form-field">
+              <label>Message</label>
+              <textarea placeholder="Tell us about your pet, or what you need!"></textarea>
+            </div>
+            <button class="btn" style="font-size:1.1rem; padding:10px 28px;">Send it 📬</button>
+          </div>
+
+          <div class="contact-info">
+            <div class="info-sticky">
+              <div class="pin pin-red"></div>
+              <strong>📍 Find Us</strong>
+              14 Barkley Lane<br>
+              London, E1 4PW<br>
+              <span style="font-size:0.95rem; opacity:0.8;">Mon–Sat 9am–7pm · Sun 10am–5pm</span>
+            </div>
+            <div class="info-sticky">
+              <div class="pin pin-blue"></div>
+              <strong>📞 Call or Text</strong>
+              020 7946 0832<br>
+              <span style="font-size:0.95rem; opacity:0.8;">We try to answer within an hour!</span>
+            </div>
+            <div class="info-sticky">
+              <div class="pin pin-green"></div>
+              <strong>📸 Follow Along</strong>
+              @dowgypetshop<br>
+              <span style="font-size:0.95rem; opacity:0.8;">Instagram · TikTok · Facebook</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer inside board -->
+      <footer>
+        © 2026 Dowgy Pet Shop · All rights reserved 🐾
+      </footer>
+
+    </div><!-- end cork-board -->
+  </div><!-- end board-frame -->
+
+</body>
+</html>

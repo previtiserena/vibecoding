@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la ~/Documents/ 2>/dev/null | head -50)",
+      "Bash(ls -la ~/Downloads/ 2>/dev/null | head -50)",
+      "mcp__ee802706-452a-4415-9bd0-044630e2ca67__list_events",
+      "mcp__ee802706-452a-4415-9bd0-044630e2ca67__create_event",
+      "mcp__6310fb73-173c-4d05-89f2-a7769919dddd__notion-fetch",
+      "mcp__6310fb73-173c-4d05-89f2-a7769919dddd__notion-create-pages",
+      "mcp__6310fb73-173c-4d05-89f2-a7769919dddd__notion-update-page",
+      "mcp__555d887e-8240-400f-b186-646a4951b6e1__search_threads",
+      "mcp__555d887e-8240-400f-b186-646a4951b6e1__get_thread",
+      "Bash(mkdir -p /tmp/email-analysis)",
+      "Bash(jq -r '.messages[] | select\\(.sender==\"previti.sere@gmail.com\"\\) | \"==SUBJECT== \" + .subject + \"\\\\n==TO== \" + \\(.toRecipients | join\\(\", \"\\)\\) + \"\\\\n==DATE== \" + .date + \"\\\\n==BODY==\\\\n\" + \\(.plaintextBody // \"\"\\) + \"\\\\n==END==\"' /Users/serena.previti/.claude/projects/-Users-serena-previti-Desktop-context-directory/a00f9686-0db6-4f64-a8ec-48a126fd4910/tool-results/mcp-555d887e-8240-400f-b186-646a4951b6e1-get_thread-1779870059076.txt)",
+      "Read(//tmp/email-analysis/**)",
+      "Bash(jq -r '.messages[] | select\\(.sender==\"previti.sere@gmail.com\"\\) | \"==SUBJECT== \" + .subject + \"\\\\n==TO== \" + \\(.toRecipients | join\\(\", \"\\)\\) + \"\\\\n==DATE== \" + .date + \"\\\\n==BODY==\\\\n\" + \\(.plaintextBody // \"\"\\) + \"\\\\n==END==\"' /Users/serena.previti/.claude/projects/-Users-serena-previti-Desktop-context-directory/a00f9686-0db6-4f64-a8ec-48a126fd4910/tool-results/mcp-555d887e-8240-400f-b186-646a4951b6e1-get_thread-1779870060686.txt > /tmp/email-analysis/sent_19e42cd98ec05a23.txt && wc -l /tmp/email-analysis/sent_19e42cd98ec05a23.txt)",
+      "Read(//Users/serena.previti/.claude/**)",
+      "Bash(mkdir -p ~/.claude/skills/weekly-update-lucy && ls -la ~/.claude/skills/)",
+      "mcp__6310fb73-173c-4d05-89f2-a7769919dddd__notion-search",
+      "mcp__scheduled-tasks__create_scheduled_task",
+      "mcp__scheduled-tasks__update_scheduled_task",
+      "Bash(python3 -m http.server 8080)",
+      "Bash(git -C /Users/serena.previti/Desktop/context-directory remote -v)",
+      "Bash(git -C /Users/serena.previti/Desktop/context-directory status)",
+      "Bash(git -C /Users/serena.previti/Desktop/context-directory init)",
+      "Bash(git -C /Users/serena.previti/Desktop/context-directory add .)",
+      "Bash(git -C /Users/serena.previti/Desktop/context-directory commit -m \"Initial commit\")"
+    ]
+  }
+}
